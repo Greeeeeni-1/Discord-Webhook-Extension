@@ -1,0 +1,48 @@
+class DiscordWebhookExtension {
+    getInfo() {
+        return {
+            id: 'discordwebhook',
+            name: 'Discord Webhook',
+            blocks: [
+                {
+                    opcode: 'sendMessage',
+                    blockType: Scratch.BlockType.COMMAND,
+                    text: 'send message [MESSAGE] to webhook [WEBHOOK]',
+                    arguments: {
+                        MESSAGE: {
+                            type: Scratch.ArgumentType.STRING,
+                            defaultValue: 'Hello from PenguinMod!'
+                        },
+                        WEBHOOK: {
+                            type: Scratch.ArgumentType.STRING,
+                            defaultValue: 'https://discord.com/api/webhooks/yourwebhook'
+                        }
+                    }
+                }
+            ]
+        };
+    }
+
+    async sendMessage(args) {
+        const message = args.MESSAGE;
+        const webhook = args.WEBHOOK;
+
+        try {
+            await fetch(webhook, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    content: message
+                })
+            });
+
+            console.log('Message sent!');
+        } catch (err) {
+            console.error('Failed to send message:', err);
+        }
+    }
+}
+
+Scratch.extensions.register(new DiscordWebhookExtension());
